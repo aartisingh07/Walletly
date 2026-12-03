@@ -1,5 +1,5 @@
 import { AlertTriangle, Loader2, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSettings } from '../context/SettingsContext';
 import { getApiErrorMessage } from '../services/api';
 import { formatCurrency, formatDisplayDate } from '../utils/formatters';
@@ -12,6 +12,16 @@ export default function DeleteConfirmModal({
 }) {
   const { settings } = useSettings();
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !deleting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, deleting]);
 
   if (!expense) return null;
 

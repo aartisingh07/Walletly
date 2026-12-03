@@ -26,7 +26,7 @@ export default function Sidebar({ isOpen, onClose, isConnected, lastSyncedAt }) 
               <Wallet size={19} />
             </div>
             <div className="brand-text">
-              <span className="brand-title">Verdant Ledger</span>
+              <span className="brand-title">Walletly</span>
               <span className="brand-subtitle">Expense Tracker</span>
             </div>
           </div>

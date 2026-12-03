@@ -1,5 +1,5 @@
 import { AlertCircle, Loader2, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getApiErrorMessage } from '../services/api';
 import { getTodayInputDate, toBackendDate, toInputDate } from '../utils/formatters';
 
@@ -12,6 +12,7 @@ export default function ExpenseFormModal({
   submitting,
 }) {
   const isEditMode = mode === 'edit';
+  const isDirtyRef = useRef(false);
 
   const [name, setName] = useState(() =>
     isEditMode && initialExpense ? initialExpense.name || '' : ''
@@ -40,7 +41,7 @@ export default function ExpenseFormModal({
     let active = true;
     fetchSingleExpense(initialExpense.id)
       .then((fresh) => {
-        if (!active || !fresh) return;
+        if (!active || !fresh || isDirtyRef.current) return;
         setName(fresh.name || '');
         setAmount(fresh.value !== undefined ? String(fresh.value) : '');
         setDate(toInputDate(fresh.date) || getTodayInputDate());
@@ -56,6 +57,16 @@ export default function ExpenseFormModal({
       active = false;
     };
   }, [isEditMode, initialExpense, fetchSingleExpense]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !submitting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, submitting]);
 
   const validate = () => {
     const errors = {};
@@ -76,6 +87,11 @@ export default function ExpenseFormModal({
       errors.date = 'Date is required.';
     } else if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       errors.date = 'Select a valid date.';
+    } else {
+      const year = Number(date.slice(0, 4));
+      if (year < 1900 || year > 2100) {
+        errors.date = 'Enter a year between 1900 and 2100.';
+      }
     }
 
     setFieldErrors(errors);
@@ -139,6 +155,7 @@ export default function ExpenseFormModal({
                 placeholder="e.g., Grocery, Lunch, Internet"
                 value={name}
                 onChange={(e) => {
+                  isDirtyRef.current = true;
                   setName(e.target.value);
                   if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: '' }));
                 }}
@@ -161,6 +178,7 @@ export default function ExpenseFormModal({
                 placeholder="0.00"
                 value={amount}
                 onChange={(e) => {
+                  isDirtyRef.current = true;
                   setAmount(e.target.value);
                   if (fieldErrors.amount) setFieldErrors((prev) => ({ ...prev, amount: '' }));
                 }}
@@ -176,9 +194,12 @@ export default function ExpenseFormModal({
               <input
                 id="expense-date"
                 type="date"
+                min="1900-01-01"
+                max="2100-12-31"
                 className={`input ${fieldErrors.date ? 'has-error' : ''}`}
                 value={date}
                 onChange={(e) => {
+                  isDirtyRef.current = true;
                   setDate(e.target.value);
                   if (fieldErrors.date) setFieldErrors((prev) => ({ ...prev, date: '' }));
                 }}

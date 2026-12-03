@@ -12,7 +12,7 @@ const API_ENDPOINTS = [
   { method: 'GET', path: '/api/expenses/summary/monthly', purpose: 'Monthly spending summary' },
 ];
 
-export default function SettingsPage({ onNotify }) {
+export default function SettingsPage({ onNotify, onConnectionVerified }) {
   const { settings, updateSettings, resetSettings } = useSettings();
   const [budgetInput, setBudgetInput] = useState(String(settings.monthlyBudget || 0));
   const [testingApi, setTestingApi] = useState(false);
@@ -40,6 +40,7 @@ export default function SettingsPage({ onNotify }) {
         ok: true,
         message: `Connected to Flask API (${summary.length} monthly summary entries returned).`,
       });
+      onConnectionVerified?.();
     } catch (err) {
       setApiStatus({
         ok: false,

@@ -43,7 +43,7 @@ export async function fetchExpenses() {
  * @returns {Promise<{id: string, name: string, value: number, date: string}>}
  */
 export async function fetchExpenseById(expenseId) {
-  const response = await apiClient.get(`/api/expenses/${expenseId}`);
+  const response = await apiClient.get(`/api/expenses/${encodeURIComponent(expenseId)}`);
   return response.data;
 }
 
@@ -68,7 +68,7 @@ export async function createExpense({ name, value, date }) {
  * @param {{ name: string, value: number, date: string }} expenseData
  */
 export async function updateExpense(expenseId, { name, value, date }) {
-  const response = await apiClient.put(`/api/expenses/${expenseId}`, {
+  const response = await apiClient.put(`/api/expenses/${encodeURIComponent(expenseId)}`, {
     name,
     value,
     date,
@@ -81,7 +81,7 @@ export async function updateExpense(expenseId, { name, value, date }) {
  * @param {string} expenseId
  */
 export async function deleteExpense(expenseId) {
-  const response = await apiClient.delete(`/api/expenses/${expenseId}`);
+  const response = await apiClient.delete(`/api/expenses/${encodeURIComponent(expenseId)}`);
   return response.data;
 }
 

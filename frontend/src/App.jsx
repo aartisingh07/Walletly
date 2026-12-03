@@ -172,7 +172,12 @@ export default function App() {
             />
             <Route
               path="/settings"
-              element={<SettingsPage onNotify={(msg) => showToast(msg, 'success')} />}
+              element={
+                <SettingsPage
+                  onNotify={(msg) => showToast(msg, 'success')}
+                  onConnectionVerified={silentRefresh}
+                />
+              }
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -191,12 +196,15 @@ export default function App() {
         />
       )}
 
-      <DeleteConfirmModal
-        expense={deleteTarget}
-        onClose={() => !mutating && setDeleteTarget(null)}
-        onConfirm={handleDeleteConfirm}
-        deleting={mutating}
-      />
+      {deleteTarget && (
+        <DeleteConfirmModal
+          key={deleteTarget.id}
+          expense={deleteTarget}
+          onClose={() => !mutating && setDeleteTarget(null)}
+          onConfirm={handleDeleteConfirm}
+          deleting={mutating}
+        />
+      )}
 
       <Toast toast={toast} />
     </div>
